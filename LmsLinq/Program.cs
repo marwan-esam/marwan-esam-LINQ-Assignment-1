@@ -45,4 +45,50 @@ foreach (var student in q01Method)
     Console.WriteLine($"{student.StudentNumber} {student.FullName} last login: {student.LastLogin?.ToString("yyyy-MM-dd") ?? "never"}");
 
 }
+
+// Q02
+Console.WriteLine("=== Q2 ===");
+
+var q02Query =
+    (
+        from lesson in db.LessonList
+        where lesson.Module.Course.Code == "CS101" && lesson.Module.SortOrder == 1
+        orderby lesson.SortOrder
+        select new FirstModuleLesson(
+            SortOrder: lesson.SortOrder,
+            Title: lesson.Title,
+            EstimatedMinutes: lesson.EstimatedMinutes ?? 0
+        )
+    ).ToList();
+
+var q02Method = db.LessonList
+    .Where(lesson => lesson.Module.Course.Code == "CS101" && lesson.Module.SortOrder == 1)
+    .OrderBy(lesson => lesson.SortOrder)
+    .Select(lesson => new FirstModuleLesson(
+            SortOrder: lesson.SortOrder,
+            Title: lesson.Title,
+            EstimatedMinutes: lesson.EstimatedMinutes ?? 0
+    )).ToList();
+
+var queryTotalModuleTime = q02Query.Sum(lesson => lesson.EstimatedMinutes);
+var methodTotalModuleTime = q02Method.Sum(lesson => lesson.EstimatedMinutes);
+
+foreach (var lesson in q02Query)
+{
+    Console.WriteLine($"{lesson.SortOrder}. {lesson.Title} ({lesson.EstimatedMinutes} min)");
+}
+
+Console.WriteLine($"Total Module Time: {queryTotalModuleTime} min");
+
+Console.WriteLine();
+
+foreach (var lesson in q02Method)
+{
+    Console.WriteLine($"{lesson.SortOrder}. {lesson.Title} ({lesson.EstimatedMinutes} min)");
+}
+
+Console.WriteLine($"Total Module Time: {methodTotalModuleTime} min");
+
+
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
+record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
