@@ -125,7 +125,33 @@ foreach (var instructor in q04SeniorInstructors)
     Console.WriteLine($"{instructor.HireDate:yyyy-MM-dd} {instructor.FullName}, {instructor.Title}");
 }
 
+// Q05
+Console.WriteLine("=== Q5 ===");
+
+var dayOrder = "SMTWRF";
+var q05StudentClasses = db.StudentList
+    .Where(student => student.StudentNumber == "S202500108")
+    .SelectMany(student => student.Enrollments)
+    .Where(enrollment => enrollment.Section.Term.TermCode == "2026-SPRING" && enrollment.EnrollmentStatus.Code == "ENROLLED")
+    .SelectMany(enrollment => enrollment.Section.MeetingSlots)
+    .OrderBy(slot => dayOrder.IndexOf(char.ToUpperInvariant(slot.DayCode)))
+    .ThenBy(slot => slot.StartTime)
+    .Select(slot => new StudentEnrolledClass(
+        DayCode: slot.DayCode,
+        StartTime: slot.StartTime,
+        EndTime: slot.EndTime,
+        CourseCode: slot.Section.Course.Code,
+        CourseTitle: slot.Section.Course.Title,
+        Room: slot.Section.Location ?? "TBD"
+    ));
+
+foreach (var studentClass in q05StudentClasses)
+{
+    Console.WriteLine($"{studentClass.DayCode} {studentClass.StartTime:HH:mm}-{studentClass.EndTime:HH:mm} {studentClass.CourseCode} {studentClass.CourseTitle} @ {studentClass.Room}");
+}
+
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
 record ZeroStudentSection(string SectionCode, string CourseTitle, short Capacity);
 record SeniorInstructor(DateOnly HireDate, string FullName, string Title);
+record StudentEnrolledClass(char DayCode, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseTitle, string Room);
