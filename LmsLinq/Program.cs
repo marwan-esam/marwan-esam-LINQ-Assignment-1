@@ -217,6 +217,39 @@ foreach (var instructor in q08FreeInstructors)
     Console.WriteLine($"{instructor.DepartmentCode} {instructor.FullName} ({instructor.AcademicTitle})");
 }
 
+// Q09
+Console.WriteLine("=== Q09 ===");
+
+const string searchTerm = "data";
+var q09MatchingCourses = db.CourseList
+    .Where(course => course.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+var q09MatchingPrograms = db.ProgramList
+    .Where(program => program.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+var q09MatchingDepartments = db.DepartmentList
+    .Where(department => department.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+
+var q09MixedResults = q09MatchingCourses
+    .Cast<object>()
+    .Concat(q09MatchingDepartments.Cast<object>())
+    .Concat(q09MatchingPrograms.Cast<object>())
+    .ToList();
+
+var q09CoursesTab = q09MixedResults
+    .OfType<Course>()
+    .Select(course => new CourseTab
+    (
+        course.Code,
+        course.Title
+    ))
+    .OrderBy(course => course.Code);
+
+Console.WriteLine($"{q09MixedResults.Count} results; Courses tab:");
+foreach (var course in q09CoursesTab)
+{
+    Console.WriteLine($"{course.Code} {course.Title}");
+}
+
+
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
 record ZeroStudentSection(string SectionCode, string CourseTitle, short Capacity);
@@ -225,3 +258,4 @@ record StudentEnrolledClass(char DayCode, TimeOnly StartTime, TimeOnly EndTime, 
 record InstructorSection(string SectionCode, int Enrolled, int Capacity, double FillPercentage, int WaitlistSize);
 record PaymentMethodDetails(string Name, decimal Total, string CurrencyCode, decimal Largest);
 record FreeInstructor(string DepartmentCode, string FullName, string AcademicTitle);
+record CourseTab(string Code, string Title);
