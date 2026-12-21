@@ -293,6 +293,30 @@ var q11RosterPage = db.SectionList
 
 Console.WriteLine(string.Join(" | ", q11RosterPage));
 
+// Q12
+Console.WriteLine("=== Q12 ===");
+
+var q12Invoice = db.InvoiceList.SingleOrDefault(invoice => invoice.InvoiceNumber == "INV-2026-SPRING-S202100014");
+
+if (q12Invoice != null)
+{
+    var q12InvoiceLines = q12Invoice.Items
+        .Select(invoiceItem => new
+        {
+            invoiceItem.Description,
+            LineAmount = invoiceItem.LineAmount ?? invoiceItem.UnitPrice * invoiceItem.Quantity,
+        })
+        .OrderByDescending(invoiceItem => invoiceItem.LineAmount)
+        .ThenBy(invoiceItem => invoiceItem.Description);
+
+    foreach (var invoiceItem in q12InvoiceLines)
+    {
+        Console.WriteLine($"{invoiceItem.Description} {invoiceItem.LineAmount}");
+    }
+
+    Console.WriteLine($"Total {q12Invoice.TotalAmount} Paid {q12Invoice.PaidAmount:F1} Remaining {q12Invoice.TotalAmount - q12Invoice.PaidAmount}");
+}
+
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
 record ZeroStudentSection(string SectionCode, string CourseTitle, short Capacity);
