@@ -89,6 +89,24 @@ foreach (var lesson in q02Method)
 
 Console.WriteLine($"Total Module Time: {methodTotalModuleTime} min");
 
+// Q03
+Console.WriteLine("=== Q3 ===");
+
+var q03Sections = db.SectionList
+    .Where(section => section.Term.TermCode == "2026-SPRING" && section.Enrollments.Count == 0)
+    .OrderBy(section => section.SectionCode)
+    .Select(section => new ZeroStudentSection(
+        SectionCode: section.SectionCode,
+        CourseTitle: section.Course.Title,
+        Capacity: section.Capacity
+    ));
+
+foreach (var section in q03Sections)
+{
+    Console.WriteLine($"{section.SectionCode} {section.CourseTitle} (capacity {section.Capacity})");
+}
+
 
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
+record ZeroStudentSection(string SectionCode, string CourseTitle, short Capacity);
