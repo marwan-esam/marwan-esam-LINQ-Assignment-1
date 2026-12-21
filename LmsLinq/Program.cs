@@ -317,6 +317,21 @@ if (q12Invoice != null)
     Console.WriteLine($"Total {q12Invoice.TotalAmount} Paid {q12Invoice.PaidAmount:F1} Remaining {q12Invoice.TotalAmount - q12Invoice.PaidAmount}");
 }
 
+// Q13
+Console.WriteLine("=== Q13 ===");
+
+var q13UnpaidInvoiceEmails = db.StudentList
+    .Where(student => student.Invoices.Any(invoice => invoice.TotalAmount > invoice.PaidAmount))
+    .Select(student => student.User.Email)
+    .OrderBy(email => email)
+    .Chunk(100);
+
+foreach (var batch in q13UnpaidInvoiceEmails)
+{
+    if (batch.Length == 0) continue; 
+    Console.WriteLine($"batch of {batch.Length}: {batch.First()} .. {batch.Last()}");
+}
+
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
 record ZeroStudentSection(string SectionCode, string CourseTitle, short Capacity);
