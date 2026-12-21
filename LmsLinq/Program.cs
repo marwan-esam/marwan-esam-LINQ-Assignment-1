@@ -249,6 +249,31 @@ foreach (var course in q09CoursesTab)
     Console.WriteLine($"{course.Code} {course.Title}");
 }
 
+// Q10
+Console.WriteLine("=== Q10 ===");
+
+var q10PromotedStudents = db.SectionList
+    .Where(section => section.Term.TermCode == "2026-SPRING" 
+            && section.Capacity > section.Enrollments.Count(enrollment => enrollment.EnrollmentStatus.CountsTowardCapacity))
+    .SelectMany(section => section.Enrollments
+        .Where(enrollment => enrollment.EnrollmentStatus.Code == "WAITLIST" 
+                && enrollment.WaitlistPosition != null)
+        .OrderBy(enrollment => enrollment.WaitlistPosition)
+        .ThenBy(enrollment => enrollment.Id)
+        .Take(1)
+    )
+    .Select(enrollment => new PromotedStudent(
+        SectionId: enrollment.SectionId,
+        SectionCode: enrollment.Section.SectionCode,
+        StudentNumber: enrollment.Student.StudentNumber,
+        WaitlistOrder: enrollment.WaitlistPosition ?? 0
+    ))
+    .OrderBy(student => student.SectionId);
+
+foreach (var student in q10PromotedStudents)
+{
+    Console.WriteLine($"{student.SectionCode}: promote {student.StudentNumber} (waitlist #{student.WaitlistOrder})");
+}
 
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
@@ -259,3 +284,4 @@ record InstructorSection(string SectionCode, int Enrolled, int Capacity, double 
 record PaymentMethodDetails(string Name, decimal Total, string CurrencyCode, decimal Largest);
 record FreeInstructor(string DepartmentCode, string FullName, string AcademicTitle);
 record CourseTab(string Code, string Title);
+record PromotedStudent(long SectionId, string SectionCode, string StudentNumber, int WaitlistOrder);
