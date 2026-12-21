@@ -150,8 +150,38 @@ foreach (var studentClass in q05StudentClasses)
     Console.WriteLine($"{studentClass.DayCode} {studentClass.StartTime:HH:mm}-{studentClass.EndTime:HH:mm} {studentClass.CourseCode} {studentClass.CourseTitle} @ {studentClass.Room}");
 }
 
+// Q06
+Console.WriteLine("=== Q6 ===");
+
+var q06Sections = db.InstructorList
+    .Where(instructor => instructor.EmployeeNumber == "EMP-2015-1000")
+    .SelectMany(instructor => instructor.SectionAssignments)
+    .Where(instructor => instructor.Section.Term.TermCode == "2026-SPRING")
+    .Select(instructor => new
+    {
+        instructor.Section.SectionCode,
+        instructor.Section.Capacity,
+        Enrolled = instructor.Section.Enrollments.Count(enrollment => enrollment.EnrollmentStatus.Code == "ENROLLED"),
+        WaitlistSize =
+            instructor.Section.Enrollments.Count(enrollment => enrollment.EnrollmentStatus.Code == "WAITLIST")
+    })
+    .Select(section => new InstructorSection(
+        SectionCode: section.SectionCode,
+        Enrolled: section.Enrolled,
+        Capacity: section.Capacity,
+        FillPercentage: section.Capacity == 0 ? 0.0 : (double)section.Enrolled / section.Capacity * 100,
+        WaitlistSize: section.WaitlistSize
+    ))
+    .OrderByDescending(section => section.FillPercentage)
+    .ThenBy(section => section.SectionCode);
+
+foreach (var section in q06Sections)
+{
+    Console.WriteLine($"{section.SectionCode} {section.Enrolled}/{section.Capacity} ({section.FillPercentage:F0}%) waitlist {section.WaitlistSize}");
+}
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
 record ZeroStudentSection(string SectionCode, string CourseTitle, short Capacity);
 record SeniorInstructor(DateOnly HireDate, string FullName, string Title);
 record StudentEnrolledClass(char DayCode, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseTitle, string Room);
+record InstructorSection(string SectionCode, int Enrolled, int Capacity, double FillPercentage, int WaitlistSize);
