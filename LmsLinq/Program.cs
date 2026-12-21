@@ -197,6 +197,26 @@ foreach (var payment in q07Payments)
 {
     Console.WriteLine($"{payment.Name} {payment.Total:N0} {payment.CurrencyCode} largest {payment.Largest:N0}");
 }
+
+// Q08
+Console.WriteLine("=== Q8 ===");
+
+var q08FreeInstructors = db.InstructorList
+    .Where(instructor =>
+        !instructor.SectionAssignments.Any(sectionInstructor =>
+            sectionInstructor.Section.Term.TermCode == "2026-SPRING"))
+    .Select(instructor => new FreeInstructor(
+        DepartmentCode: instructor.Department.Code,
+        FullName: $"{instructor.User.FirstName} {instructor.User.LastName}",
+        AcademicTitle: instructor.AcademicTitle ?? "TBD"
+        ))
+    .OrderBy(instructor => instructor.FullName);
+
+foreach (var instructor in q08FreeInstructors)
+{
+    Console.WriteLine($"{instructor.DepartmentCode} {instructor.FullName} ({instructor.AcademicTitle})");
+}
+
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
 record ZeroStudentSection(string SectionCode, string CourseTitle, short Capacity);
@@ -204,3 +224,4 @@ record SeniorInstructor(DateOnly HireDate, string FullName, string Title);
 record StudentEnrolledClass(char DayCode, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseTitle, string Room);
 record InstructorSection(string SectionCode, int Enrolled, int Capacity, double FillPercentage, int WaitlistSize);
 record PaymentMethodDetails(string Name, decimal Total, string CurrencyCode, decimal Largest);
+record FreeInstructor(string DepartmentCode, string FullName, string AcademicTitle);
