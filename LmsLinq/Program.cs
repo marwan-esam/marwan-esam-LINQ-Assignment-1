@@ -179,9 +179,28 @@ foreach (var section in q06Sections)
 {
     Console.WriteLine($"{section.SectionCode} {section.Enrolled}/{section.Capacity} ({section.FillPercentage:F0}%) waitlist {section.WaitlistSize}");
 }
+
+// Q07
+Console.WriteLine("=== Q7 ===");
+
+var q07Payments = db.PaymentMethodList
+    .Select(paymentMethod => new PaymentMethodDetails(
+        Name: paymentMethod.Name,
+        Total: paymentMethod.Payments.Sum(payment => payment.Amount),
+        CurrencyCode: paymentMethod.Payments.FirstOrDefault()?.CurrencyCode ?? "EGP",
+        Largest: paymentMethod.Payments.Count == 0 ? 0 : paymentMethod.Payments.Max(payment => payment.Amount)
+    ))
+    .OrderByDescending(paymentMethodDetails => paymentMethodDetails.Total)
+    .ThenBy(paymentMethodDetails => paymentMethodDetails.Name);
+
+foreach (var payment in q07Payments)
+{
+    Console.WriteLine($"{payment.Name} {payment.Total:N0} {payment.CurrencyCode} largest {payment.Largest:N0}");
+}
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
 record ZeroStudentSection(string SectionCode, string CourseTitle, short Capacity);
 record SeniorInstructor(DateOnly HireDate, string FullName, string Title);
 record StudentEnrolledClass(char DayCode, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseTitle, string Room);
 record InstructorSection(string SectionCode, int Enrolled, int Capacity, double FillPercentage, int WaitlistSize);
+record PaymentMethodDetails(string Name, decimal Total, string CurrencyCode, decimal Largest);
