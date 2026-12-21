@@ -275,6 +275,24 @@ foreach (var student in q10PromotedStudents)
     Console.WriteLine($"{student.SectionCode}: promote {student.StudentNumber} (waitlist #{student.WaitlistOrder})");
 }
 
+// Q11
+Console.WriteLine("=== Q11 ===");
+
+const int pageSize = 10;
+const int pageNumber = 2;
+var q11RosterPage = db.SectionList
+    .Where(section => section.SectionCode == "CS101-T6-S1")
+    .SelectMany(section => section.Enrollments)
+    .Where(enrollment => enrollment.EnrollmentStatus.Code == "ENROLLED")
+    .OrderBy(enrollment => enrollment.Student.User.LastName)
+    .ThenBy(enrollment => enrollment.Student.User.FirstName)
+    .ThenBy(enrollment => enrollment.StudentId)
+    .Skip((pageNumber - 1) * pageSize)
+    .Take(pageSize)
+    .Select(enrollment => $"{enrollment.Student.User.LastName}, {enrollment.Student.User.FirstName}");
+
+Console.WriteLine(string.Join(" | ", q11RosterPage));
+
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
 record ZeroStudentSection(string SectionCode, string CourseTitle, short Capacity);
