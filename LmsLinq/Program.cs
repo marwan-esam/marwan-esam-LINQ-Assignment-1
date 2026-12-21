@@ -106,7 +106,26 @@ foreach (var section in q03Sections)
     Console.WriteLine($"{section.SectionCode} {section.CourseTitle} (capacity {section.Capacity})");
 }
 
+// Q04
+Console.WriteLine("=== Q4 ===");
+
+var q04SeniorInstructors = db.InstructorList
+    .Where(instructor => instructor.Department.Code == "SE")
+    .OrderBy(instructor => instructor.HireDate)
+    .ThenBy(instructor => instructor.EmployeeNumber)
+    .Take(5)
+    .Select(instructor => new SeniorInstructor(
+        HireDate: instructor.HireDate,
+        FullName: $"{instructor.User.FirstName} {instructor.User.LastName}",
+        Title: instructor.AcademicTitle ?? "TBD"
+    ));
+
+foreach (var instructor in q04SeniorInstructors)
+{
+    Console.WriteLine($"{instructor.HireDate:yyyy-MM-dd} {instructor.FullName}, {instructor.Title}");
+}
 
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
 record ZeroStudentSection(string SectionCode, string CourseTitle, short Capacity);
+record SeniorInstructor(DateOnly HireDate, string FullName, string Title);
