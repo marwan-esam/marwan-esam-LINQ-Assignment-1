@@ -491,6 +491,31 @@ foreach (var enrollment in q19StudentTranscript)
 Console.WriteLine($"Credits earned: {q19CreditsEarned}h");
 Console.WriteLine($"Last term studied: {q19LastTermStudied}");
 
+// Q20
+Console.WriteLine("=== Q20 ===");
+
+var q20ExtraSectionCourses = db.SectionList
+    .Where(section => section.Term.TermCode == "2026-SPRING")
+    .GroupBy(section => section.Course.Code)
+    .Where(group =>
+        group.All(section => section.Capacity > 0 
+                && (decimal)section.Enrollments.Count(enrollment => enrollment.EnrollmentStatus.CountsTowardCapacity) / section.Capacity >= 0.8m
+        )
+        &&
+        group.Any(section => section.Enrollments.Any(enrollment => enrollment.EnrollmentStatus.Code == "WAITLIST"))
+    )
+    .Select(group => new
+    {
+        CourseCode = group.Key,
+        SectionsNo = group.Count()
+    });
+
+foreach (var course in q20ExtraSectionCourses)
+{
+    Console.WriteLine($"{course.CourseCode}: {course.SectionsNo} sections");
+}
+    
+
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
 record ZeroStudentSection(string SectionCode, string CourseTitle, short Capacity);
