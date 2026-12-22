@@ -362,7 +362,28 @@ if (q14Student is not null && q14Membership is not null)
     Console.WriteLine(string.Join(", ", q14EligibleCourses));
 }
     
-    
+// Q15
+Console.WriteLine("=== Q15 ===");
+
+var q15Students = db.StudentList
+    .Where(student => student.CurrentGpa < 2.0m)
+    .SelectMany(student => student.Enrollments)
+    .Where(enrollment => enrollment.Section.Term.TermCode == "2026-SPRING"
+                         && enrollment.EnrollmentStatus.Code == "ENROLLED"
+                         && enrollment.AttendanceRecords.Any(record => record.AttendanceStatus.Code == "ABSENT")
+    )
+    .OrderBy(enrollment => enrollment.StudentId)
+    .Select(enrollment => new ProbatedStudent(
+        StudentNumber: enrollment.Student.StudentNumber,
+        Gpa: enrollment.Student.CurrentGpa ?? 0m,
+        CourseCode: enrollment.Section.Course.Code
+    ))
+    .Distinct();
+
+foreach (var student in q15Students)
+{
+    Console.WriteLine($"{student.StudentNumber} {student.Gpa:F2} {student.CourseCode}");
+}
 
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
@@ -374,3 +395,4 @@ record PaymentMethodDetails(string Name, decimal Total, string CurrencyCode, dec
 record FreeInstructor(string DepartmentCode, string FullName, string AcademicTitle);
 record CourseTab(string Code, string Title);
 record PromotedStudent(long SectionId, string SectionCode, string StudentNumber, int WaitlistOrder);
+record ProbatedStudent(string StudentNumber, decimal Gpa, string CourseCode);
