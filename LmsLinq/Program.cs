@@ -456,7 +456,40 @@ foreach (var course in q18HardestCourses)
 {
     Console.WriteLine($"{course.CourseCode} avg {course.AverageFinalScore:F2} min {course.LowestScore:F2} max {course.HighestScore:F2}");
 }
-    
+
+// Q19
+Console.WriteLine("=== Q19 ===");
+
+var q19StudentTranscript = db.StudentList
+    .Where(student => student.StudentNumber == "S202300178")
+    .SelectMany(student => student.Enrollments)
+    .Where(enrollment => enrollment.FinalScore != null)
+    .OrderBy(enrollment => enrollment.Section.Term.StartDate)
+    .ThenBy(enrollment => enrollment.Section.Course.Code)
+    .Select(enrollment => new
+    {
+        enrollment.FinalScore,
+        enrollment.Section.Course.PassingScore,
+        enrollment.Section.Term.TermCode,
+        CourseCode = enrollment.Section.Course.Code,
+        enrollment.FinalGrade,
+        enrollment.Section.Course.CreditHours
+    })
+    .ToList();
+
+var q19CreditsEarned = q19StudentTranscript
+    .Where(enrollment => enrollment.FinalScore >= enrollment.PassingScore)
+    ?.Sum(enrollment => enrollment.CreditHours) ?? 0m;
+
+var q19LastTermStudied = q19StudentTranscript.LastOrDefault()?.TermCode ?? "none";
+
+foreach (var enrollment in q19StudentTranscript)
+{
+    Console.WriteLine($"{enrollment.TermCode} {enrollment.CourseCode} {enrollment.FinalGrade ?? "N/A"} {enrollment.CreditHours}h");
+}
+
+Console.WriteLine($"Credits earned: {q19CreditsEarned}h");
+Console.WriteLine($"Last term studied: {q19LastTermStudied}");
 
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
