@@ -434,6 +434,28 @@ foreach (var student in q17StudentsAtRisk)
 {
     Console.WriteLine($"{student.StudentNumber} GPA {student.Gpa:F2} owes {student.TotalDebt:F1}");
 }
+
+// Q18
+Console.WriteLine("=== Q18 ===");
+
+var q18HardestCourses = db.EnrollmentList
+    .Where(enrollment => enrollment.Section.Term.TermCode == "2025-SPRING" && enrollment.FinalScore != null)
+    .GroupBy(enrollment => enrollment.Section.Course.Code)
+    .Select(group => new
+    {
+        CourseCode = group.Key,
+        AverageFinalScore = group.Average(enrollment => enrollment.FinalScore ?? 0m),
+        HighestScore = group.Max(enrollment => enrollment.FinalScore ?? 0m),
+        LowestScore = group.Min(enrollment => enrollment.FinalScore ?? 0m)
+    })
+    .OrderBy(course => course.AverageFinalScore)
+    .ThenBy(course => course.CourseCode)
+    .Take(5);
+
+foreach (var course in q18HardestCourses)
+{
+    Console.WriteLine($"{course.CourseCode} avg {course.AverageFinalScore:F2} min {course.LowestScore:F2} max {course.HighestScore:F2}");
+}
     
 
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
