@@ -385,6 +385,32 @@ foreach (var student in q15Students)
     Console.WriteLine($"{student.StudentNumber} {student.Gpa:F2} {student.CourseCode}");
 }
 
+// Q16
+Console.WriteLine("=== Q16 ===");
+
+var q16PerfectEnrollments = db.EnrollmentList
+    .Where(enrollment => enrollment.Section.Term.TermCode == "2025-SPRING"
+                         && enrollment.EnrollmentStatus.Code == "ENROLLED"
+                         && enrollment.AttendanceRecords.Count > 0
+                         && enrollment.AttendanceRecords.Count == enrollment.Section.AttendanceSessions.Count
+                         && enrollment.AttendanceRecords.All(record => record.AttendanceStatus.CountsAsPresent
+                                                                       && record.AttendanceStatus.Code != "LATE"
+                                                                       && record.MinutesLate == 0
+                         )
+    )
+    .OrderBy(enrollment => enrollment.Id)
+    .Select(enrollment => new
+    {
+        StudentNumber = enrollment.Student.StudentNumber,
+        CourseCode = enrollment.Section.Course.Code,
+        SessionsNo = enrollment.AttendanceRecords.Count
+    });
+
+foreach (var student in q16PerfectEnrollments)
+{
+    Console.WriteLine($"{student.StudentNumber} {student.CourseCode} ({student.SessionsNo} sessions)");
+}
+
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
 record ZeroStudentSection(string SectionCode, string CourseTitle, short Capacity);
