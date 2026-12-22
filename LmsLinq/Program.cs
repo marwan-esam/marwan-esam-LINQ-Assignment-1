@@ -332,6 +332,38 @@ foreach (var batch in q13UnpaidInvoiceEmails)
     Console.WriteLine($"batch of {batch.Length}: {batch.First()} .. {batch.Last()}");
 }
 
+// Q14
+Console.WriteLine("=== Q14 ===");
+
+var q14Student = db.StudentList.SingleOrDefault(student => student.StudentNumber == "S202400059");
+var q14Membership = q14Student?.Memberships.FirstOrDefault(membership => membership.IsActive);
+
+if (q14Student is not null && q14Membership is not null)
+{
+    var q14PassedCourses = q14Student.Enrollments
+        .Where(enrollment => enrollment.FinalScore >= enrollment.Section.Course.PassingScore
+        )
+        .GroupBy(enrollment => enrollment.Section.CourseId)
+        .ToDictionary(group => group.Key, group => group.Max(enrollment => enrollment.FinalScore ?? 0m));
+
+    var q14EligibleCourses = q14Membership.Program.ProgramCourses
+        .Select(programCourse => programCourse.Course)
+        .Where(course => course.IsActive
+                         && !q14PassedCourses.ContainsKey(course.Id)
+                         && course.Prerequisites.All(prereq =>
+                             q14PassedCourses.TryGetValue(prereq.PrerequisiteCourseId, out var score)
+                             && score >= prereq.MinimumGradePercent
+                         )
+        )
+        .OrderBy(course => course.Code)
+        .Select(course => course.Code);
+
+    Console.WriteLine($"{q14Membership.Program.Code}, passed {q14PassedCourses.Count} courses");
+    Console.WriteLine(string.Join(", ", q14EligibleCourses));
+}
+    
+    
+
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
 record ZeroStudentSection(string SectionCode, string CourseTitle, short Capacity);
