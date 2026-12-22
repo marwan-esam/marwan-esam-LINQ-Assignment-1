@@ -411,6 +411,31 @@ foreach (var student in q16PerfectEnrollments)
     Console.WriteLine($"{student.StudentNumber} {student.CourseCode} ({student.SessionsNo} sessions)");
 }
 
+// Q17
+Console.WriteLine("=== Q17 ===");
+
+var q17StudentsAtRisk = db.StudentList
+    .Where(student => student.CurrentGpa < 2.0m
+                      && student.Enrollments.Any(enrollment => enrollment.Section.Term.TermCode == "2026-SPRING"
+                                                               && enrollment.EnrollmentStatus.Code == "ENROLLED")
+    )
+    .Select(student => new
+    {
+        student.StudentNumber,
+        Gpa = student.CurrentGpa,
+        TotalDebt = student.Invoices.Sum(invoice => invoice.TotalAmount - invoice.PaidAmount)
+    })
+    .Where(student => student.TotalDebt > 0)
+    .OrderBy(student => student.Gpa)
+    .ThenByDescending(student => student.TotalDebt)
+    .ThenBy(student => student.StudentNumber);
+
+foreach (var student in q17StudentsAtRisk)
+{
+    Console.WriteLine($"{student.StudentNumber} GPA {student.Gpa:F2} owes {student.TotalDebt:F1}");
+}
+    
+
 record InactiveStudent(string StudentNumber, string FullName, DateTime? LastLogin);
 record FirstModuleLesson(short SortOrder, string Title, int EstimatedMinutes);
 record ZeroStudentSection(string SectionCode, string CourseTitle, short Capacity);
